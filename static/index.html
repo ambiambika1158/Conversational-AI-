@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chat | Intelligent Assistant</title>
+    <meta name="description" content="Next-generation AI Assistant powered by Gemini Flash models. Real-time streaming, intent detection, code highlighting, and session memory.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Marked.js Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- Prism.js Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+
+    <!-- Application CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Modern Left Vertical Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="brand-icon-glow">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <span>AI Chat</span>
+                </div>
+                <button class="sidebar-close-btn icon-btn" id="sidebar-close-btn" title="Close Sidebar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-action">
+                <button class="sidebar-btn btn-primary" id="new-chat-btn" title="Start fresh conversation">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>New Chat</span>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="sidebar-nav-item" id="history-toggle-btn" title="View all chat sessions">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>All History</span>
+                </button>
+                <button class="sidebar-nav-item" id="settings-toggle-btn" title="Assistant Settings">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Settings</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-recent">
+                <div class="sidebar-section-header">
+                    <span class="sidebar-section-label">Recent Conversations</span>
+                    <button class="clear-all-mini-btn" id="clear-recent-mini-btn" title="Clear all history">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                </div>
+                <div class="recent-chats-list" id="recent-chats-list">
+                    <div class="recent-chat-placeholder">
+                        <i class="fa-regular fa-comments"></i>
+                        <span>No saved chats yet</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="system-status-indicator" id="system-status-indicator">
+                    <span class="status-dot online"></span>
+                    <span class="status-text" id="status-text">Connected · AI Online</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Centered Chat Canvas -->
+        <main class="chat-area">
+            <!-- Header Bar -->
+            <header class="chat-header">
+                <div class="header-left">
+                    <button class="header-action-btn icon-only" id="sidebar-toggle-btn" title="Toggle Sidebar">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="chat-title-info">
+                        <h1 class="chat-header-title">AI Hub</h1>
+                    </div>
+                </div>
+
+                <!-- Model selector hidden (managed via settings) -->
+                <div class="header-center">
+                    <div id="model-selector-wrapper" style="display:none;">
+                        <button id="model-selector-btn" aria-haspopup="true" aria-expanded="false">
+                            <span id="model-selected-name">Gemini 3.5 Flash</span>
+                        </button>
+                        <div class="model-dropdown-menu hidden" id="model-dropdown-menu"></div>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <button class="header-action-btn icon-only" id="export-chat-btn" title="Export Conversation as Markdown">
+                        <i class="fa-solid fa-download"></i>
+                    </button>
+                    <button class="header-action-btn icon-only" id="clear-chat-btn" title="Reset Canvas">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Messages Window -->
+            <div class="messages-container" id="messages-container">
+                <!-- Welcome Screen / Starter Prompts -->
+                <div class="welcome-screen" id="welcome-screen">
+                    <div class="welcome-hero">
+                        <div class="hero-icon-wrapper">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <h2>What would you like to explore today?</h2>
+                        <p>Ask anything, generate clean code, analyze complex ideas, or inquire about college programs.</p>
+                    </div>
+
+                    <div class="starter-grid">
+                        <div class="starter-card" data-prompt="Explain quantum computing in 2 simple sentences with an everyday visual metaphor.">
+                            <div class="starter-icon"><i class="fa-solid fa-atom"></i></div>
+                            <div class="starter-content">
+                                <h3>Explain Quantum Computing</h3>
+                                <p>Simple 2-sentence explanation with an intuitive metaphor</p>
+                            </div>
+                        </div>
+
+                        <div class="starter-card" data-prompt="Write a modern Python Flask REST API with blueprint routing, input validation, and docstrings.">
+                            <div class="starter-icon"><i class="fa-solid fa-code"></i></div>
+                            <div class="starter-content">
+                                <h3>Modular Python REST API</h3>
+                                <p>Generate clean Flask Blueprint code with best practices</p>
+                            </div>
+                        </div>
+
+                        <div class="starter-card" data-prompt="What courses and degrees are offered by the college, and what are the library timings?">
+                            <div class="starter-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                            <div class="starter-content">
+                                <h3>College Programs & FAQ</h3>
+                                <p>Check available degrees (BCA, BBA, B.Com) and campus hours</p>
+                            </div>
+                        </div>
+
+                        <div class="starter-card" data-prompt="Give me 5 practical tips for optimizing frontend web application performance and Core Web Vitals.">
+                            <div class="starter-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                            <div class="starter-content">
+                                <h3>Performance Optimization</h3>
+                                <p>5 practical frontend web performance & speed tips</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Chat Messages List -->
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Dynamic message bubbles populated via JS -->
+                </div>
+
+                <!-- Typing Indicator Bubble -->
+                <div class="typing-indicator-container hidden" id="typing-indicator">
+                    <div class="avatar bot-avatar">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div class="typing-bubble">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Bar -->
+            <footer class="input-area">
+                <div class="input-card">
+                    <div class="input-wrapper">
+                        <textarea id="user-input"
+                            placeholder="Ask a question or type a prompt... (Enter to send, Shift+Enter for newline)"
+                            rows="1"></textarea>
+
+                        <div class="input-actions">
+                            <span class="char-counter" id="char-counter">0</span>
+                            <button id="stop-btn" class="stop-btn hidden" title="Stop generating">
+                                <i class="fa-solid fa-stop"></i>
+                            </button>
+                            <button id="send-btn" class="send-btn" title="Send message" disabled>
+                                <i class="fa-solid fa-arrow-up"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="input-footer-hint">
+                        <span>AI Assistant powered by Gemini Flash. Verify important factual information.</span>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- History Modal Panel -->
+    <div class="modal-backdrop hidden" id="history-backdrop"></div>
+    <div class="floating-modal hidden" id="history-modal">
+        <div class="modal-header">
+            <div class="modal-title">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <h3>Conversation History</h3>
+            </div>
+            <div class="modal-actions">
+                <button class="text-action-btn" id="clear-all-history-btn" title="Clear all history">
+                    <i class="fa-solid fa-trash-can"></i> Clear All
+                </button>
+                <button class="icon-btn" id="close-history-modal-btn" aria-label="Close history">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+        <div class="modal-body" id="history-modal-list">
+            <!-- History Cards populated dynamically -->
+        </div>
+    </div>
+
+    <!-- Settings Modal Panel -->
+    <div class="modal-backdrop hidden" id="settings-backdrop"></div>
+    <div class="floating-modal hidden" id="settings-modal">
+        <div class="modal-header">
+            <div class="modal-title">
+                <i class="fa-solid fa-sliders"></i>
+                <h3>Assistant Settings</h3>
+            </div>
+            <button class="icon-btn" id="close-settings-modal-btn" aria-label="Close settings">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="modal-body settings-body">
+            <div class="setting-group">
+                <label for="settings-model-select" class="setting-label">Active Gemini Model</label>
+                <p class="setting-desc">Select the primary model used for response generation.</p>
+                <select id="settings-model-select" class="settings-select">
+                    <!-- Populated dynamically via JS -->
+                </select>
+            </div>
+
+            <div class="setting-group">
+                <label for="system-prompt-input" class="setting-label">System Instructions</label>
+                <p class="setting-desc">Direct the persona, style, and behavioral constraints of the model.</p>
+                <textarea id="system-prompt-input" class="settings-textarea" rows="4">You are a helpful, smart, and friendly AI assistant.</textarea>
+            </div>
+
+            <div class="setting-group">
+                <div class="setting-slider-header">
+                    <label for="temperature-slider" class="setting-label">Temperature: <span id="temp-value">0.7</span></label>
+                </div>
+                <p class="setting-desc">Lower values are deterministic and precise; higher values are more creative.</p>
+                <input type="range" id="temperature-slider" min="0.0" max="1.5" step="0.1" value="0.7" class="settings-slider">
+            </div>
+
+            <div class="setting-group">
+                <label for="api-key-override" class="setting-label">Custom API Key (Optional)</label>
+                <p class="setting-desc">Overrides the server's GEMINI_API_KEY for your current browser session.</p>
+                <input type="text" id="api-key-override" class="settings-input" autocomplete="off" spellcheck="false" placeholder="AIzaSy... (leave blank to use server key)">
+            </div>
+
+            <div class="settings-actions">
+                <button class="sidebar-btn btn-primary" id="save-settings-btn">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Application JavaScript -->
+    <script src="/static/app.js"></script>
+</body>
+
+</html>
